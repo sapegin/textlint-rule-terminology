@@ -90,11 +90,19 @@ function reporter(
             }
 
             // Capitalize word in the beginning of a sentence if the original
-            // word was capitalized
+            // word was capitalized. Only terms whose first word is lowercase are
+            // capitalized: for a term like gRPC or iOS, capitalizing would
+            // produce an incorrect spelling (GRPC, IOS) that would then pass as
+            // correct, while a term like "a URL" should still become "A URL"
             const textBeforeMatch = text.slice(0, Math.max(0, index));
             const isSentenceStart =
               index === 0 || sentenceStartRegExp.test(textBeforeMatch);
-            if (isSentenceStart && upperFirst(matched) === matched) {
+            const firstWord = replacement.split(/\s/)[0] ?? replacement;
+            if (
+              isSentenceStart &&
+              upperFirst(matched) === matched &&
+              firstWord === firstWord.toLowerCase()
+            ) {
               replacement = upperFirst(replacement);
             }
 

@@ -280,6 +280,11 @@ tester.run('textlint-rule-terminology', rule, {
     { text: 'My [code](http://example.com/javascript) is good' },
     // Should keep a capital letter at the beginning of a sentence
     { text: 'Webpack is good' },
+    // Should keep the case of a term that starts with a lowercase letter and
+    // has capitals inside at the beginning of a sentence
+    { text: 'iOS is good' },
+    { text: 'gRPC is fast' },
+    { text: 'It is fast. gRPC is fast' },
     // Should not warn when incorrect term is used as a part of another word
     { text: 'Your javascriptish code' },
     { text: 'javascriptish' },
@@ -387,6 +392,56 @@ tester.run('textlint-rule-terminology', rule, {
         },
       ],
     },
+    {
+      // Capitalizing a term like gRPC at the beginning of a sentence would
+      // produce GRPC, so the wrong spelling must not pass there
+      text: 'GRPC is fast',
+      output: 'gRPC is fast',
+      errors: [
+        {
+          message: 'Incorrect term: “GRPC”, use “gRPC” instead',
+        },
+      ],
+    },
+    {
+      text: 'It is fast. GRPC is fast',
+      output: 'It is fast. gRPC is fast',
+      errors: [
+        {
+          message: 'Incorrect term: “GRPC”, use “gRPC” instead',
+        },
+      ],
+    },
+    {
+      text: 'IOS is good',
+      output: 'iOS is good',
+      errors: [
+        {
+          message: 'Incorrect term: “IOS”, use “iOS” instead',
+        },
+      ],
+    },
+    {
+      // The suggestion keeps the term's own case at the beginning of a sentence
+      text: 'Ios is good',
+      output: 'iOS is good',
+      errors: [
+        {
+          message: 'Incorrect term: “Ios”, use “iOS” instead',
+        },
+      ],
+    },
+    {
+      // A multi-word term with a lowercase first word is still capitalized at
+      // the beginning of a sentence
+      text: 'An URL is here',
+      output: 'A URL is here',
+      errors: [
+        {
+          message: 'Incorrect term: “An URL”, use “A URL” instead',
+        },
+      ],
+    },
   ],
 });
 
@@ -408,6 +463,11 @@ tester.run(
     valid: [
       {
         text: 'This wordpress word is OK',
+      },
+      {
+        // A lowercase term may still be capitalized at the beginning of a
+        // sentence
+        text: 'Wordpress is OK',
       },
     ],
     invalid: [
